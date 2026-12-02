@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  server:
+    build: ./server
+    container_name: drivecine-server
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - CORS_ORIGIN=http://localhost
+    ports:
+      - "3001:3001"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  client:
+    build: ./client
+    container_name: drivecine-client
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "80:80"
